@@ -9,9 +9,9 @@
 #include "MediaPlayerBackend.h"
 #include "FileOpener.h"
 #include "../OceanSettings/ApplicationsBackend.h"
-#include "../../userspace/openrc/qa/AssociationHarness.h"
-#include "../../userspace/openrc/qa/FilesTrashHarness.h"
-#include "../../userspace/openrc/qa/FilesTransferHarness.h"
+#include "../../userspace/qa/AssociationHarness.h"
+#include "../../userspace/qa/FilesTrashHarness.h"
+#include "../../userspace/qa/FilesTransferHarness.h"
 #include <OpenWave/WallpaperClient.h>
 #include <OpenWave/ApplicationChannel.h>
 #include <OpenWave/OpenWavePromptClient.h>
