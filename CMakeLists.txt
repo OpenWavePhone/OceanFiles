@@ -23,7 +23,7 @@ qt_add_qml_module(appOceanFiles
     URI OceanFiles
     VERSION 1.0
     IMPORT_PATH "${OpenWaveSDK_QML_IMPORT_PATH}"
-    QML_FILES Main.qml FrostedBackground.qml OpenWithChooser.qml
+    QML_FILES Main.qml FrostedBackground.qml OpenWithChooser.qml AppCover.qml
     RESOURCES
         assets/icon.svg
         assets/folder-outline.svg assets/file-outline.svg

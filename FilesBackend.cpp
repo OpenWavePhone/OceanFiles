@@ -310,6 +310,18 @@ QVariant FilesBackend::data(const QModelIndex &index, int role) const
     }
 }
 
+QVariantList FilesBackend::peek(int limit) const
+{
+    QVariantList rows;
+    for (qsizetype row = 0; row < m_entries.size() && row < limit; ++row) {
+        const Entry &entry = m_entries.at(row);
+        rows.append(QVariantMap{{QStringLiteral("text"), entry.name},
+                                {QStringLiteral("marker"), entry.folder ? QStringLiteral("folder")
+                                                                        : QStringLiteral("file")}});
+    }
+    return rows;
+}
+
 QHash<int, QByteArray> FilesBackend::roleNames() const
 {
     return {{NameRole, "name"}, {FolderRole, "folder"},

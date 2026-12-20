@@ -90,6 +90,7 @@ public:
     Q_INVOKABLE void activate(int row);
     Q_INVOKABLE bool up();
     Q_INVOKABLE void goToRoot();
+    Q_INVOKABLE QVariantList peek(int limit) const;
     Q_INVOKABLE bool goToDirectory(const QString &path);
     Q_INVOKABLE QString entryPath(int row) const;
     Q_INVOKABLE bool createFile(const QString &name);

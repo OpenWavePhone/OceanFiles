@@ -52,6 +52,9 @@ WRApplicationWindow {
             || (filesBackend !== null && locationsRevision >= 0 && filesBackend.directoryExists(entry.path)))
     }
     property int locationsRevision: 0
+    Component.onCompleted: coverLoader.setSource("AppCover.qml", {"app": root, "listing": fileList})
+    Loader { id: coverLoader }
+
     function showLocations() {
         if (!filesBackend) return
         if (filesBackend.selectionMode) filesBackend.setSelectionMode(false)
