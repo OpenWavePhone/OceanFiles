@@ -9,9 +9,6 @@
 #include "MediaPlayerBackend.h"
 #include "FileOpener.h"
 #include "../OceanSettings/ApplicationsBackend.h"
-#include "../../userspace/qa/AssociationHarness.h"
-#include "../../userspace/qa/FilesTrashHarness.h"
-#include "../../userspace/qa/FilesTransferHarness.h"
 #include <OpenWave/WallpaperClient.h>
 #include <OpenWave/ApplicationChannel.h>
 #include <OpenWave/OpenWavePromptClient.h>
@@ -60,9 +57,6 @@ int main(int argc, char *argv[])
         QObject::connect(window, &QWindow::activeChanged, window, [window, reducedMotion] {
             if (window->isActive()) window->setProperty("reduceMotion", reducedMotion());
         });
-    installFilesAssociationHarness(&app, &defaults, &opener, files.rootPath());
-    installFilesTrashHarness(&app, &engine, &files);
-    installFilesTransferHarness(&app, &engine, &files);
     const auto openPath = [&files, &engine](const QString &path) {
         const QFileInfo info(path);
         if (info.isSymbolicLink() || !info.exists()) return QStringLiteral("The file is unavailable.");
