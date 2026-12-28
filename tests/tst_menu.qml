@@ -787,6 +787,17 @@ Item {
             verify(backend.inTrash)
         }
 
+        function test_empty_trash_warns_about_hidden_items() {
+            part("filesSearch").text = "First"
+            compare(backend.searchQuery, "First")
+            backend.inTrash = true
+            files.beginEmptyTrash()
+            compare(prompts.message, "Permanently delete everything in the Trash, including items hidden by search? This cannot be undone.")
+            prompts.complete("cancelled")
+            compare(backend.emptied, 0)
+            part("filesSearch").text = ""
+        }
+
         function test_trash_offers_restore_and_empty_only() {
             backend.inTrash = true
             verify(operation("empty_trash").visible)
