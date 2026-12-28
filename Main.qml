@@ -510,7 +510,7 @@ WRApplicationWindow {
         namingAction = "empty_trash"
         menuOpen = false
         promptClient.confirmation(qsTr("Empty Trash?"),
-            qsTr("Permanently delete all %1 items in the Trash? This cannot be undone.").arg(fileList.count),
+            qsTr("Permanently delete everything in the Trash, including items hidden by search? This cannot be undone."),
             {acceptLabel: qsTr("Empty Trash"), cancelLabel: qsTr("Cancel")})
     }
     function beginTransfer(mode) {
