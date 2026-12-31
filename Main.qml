@@ -30,7 +30,10 @@ WRApplicationWindow {
     property string namingSource: ""
     property string deletionToken: ""
     property string promptError: ""
-    readonly property real contentScale: Math.min(1, width / 686, height / 1220)
+    // As wide as the upright screen, whichever way the phone is held and even while the keyboard takes room from the height.
+    readonly property real shortSide: width > height
+        ? width * Math.min(Screen.width, Screen.height) / Math.max(1, Screen.width, Screen.height) : width
+    readonly property real contentScale: Math.min(1, shortSide / 686)
     property bool menuOpen: false
     readonly property bool naming: namingAction.length > 0
     property bool sorting: false
@@ -814,55 +817,63 @@ WRApplicationWindow {
                 color: "white"; font.family: Fonts.family; font.pixelSize: 46
                 verticalAlignment: Text.AlignVCenter
             }
-            Column {
-                id: locationList
-                objectName: "filesLocationList"
-                readonly property real rowHeight: Math.max(88, Math.min(104,
-                    Math.floor((screen.height - 315) / Math.max(1, root.locations.length))))
-                x: 40; y: 205; width: screen.width - 80
-                Repeater {
-                    id: locationRepeater
-                    model: root.locations
-                    delegate: Item {
-                        id: place
-                        required property int index
-                        required property var modelData
-                        property alias nameLabel: placeName
-                        readonly property real reveal: root.rowReveal(index)
-                        objectName: "filesLocation_" + modelData.key
-                        width: parent.width; height: locationList.rowHeight
-                        TouchGlow { width: parent.width; height: parent.height - 4; down: placeTap.pressed }
-                        Item {
-                            anchors.fill: parent
-                            opacity: place.reveal
-                            transform: Translate { y: (1 - place.reveal) * 14 }
-                            Image {
-                                x: 10; y: 16; width: 72; height: 72
-                                source: "assets/locations/" + place.modelData.key + ".svg"
-                                sourceSize.width: 144; sourceSize.height: 144
-                                fillMode: Image.PreserveAspectFit
+            Flickable {
+                objectName: "filesLocationScroll"
+                x: 40; y: 205; width: screen.width - 80; height: screen.height - y - 110
+                contentHeight: locationList.height
+                interactive: contentHeight > height
+                clip: interactive
+                boundsBehavior: Flickable.StopAtBounds
+                Column {
+                    id: locationList
+                    objectName: "filesLocationList"
+                    readonly property real rowHeight: Math.max(88, Math.min(104,
+                        Math.floor((screen.height - 315) / Math.max(1, root.locations.length))))
+                    width: parent.width
+                    Repeater {
+                        id: locationRepeater
+                        model: root.locations
+                        delegate: Item {
+                            id: place
+                            required property int index
+                            required property var modelData
+                            property alias nameLabel: placeName
+                            readonly property real reveal: root.rowReveal(index)
+                            objectName: "filesLocation_" + modelData.key
+                            width: parent.width; height: locationList.rowHeight
+                            TouchGlow { width: parent.width; height: parent.height - 4; down: placeTap.pressed }
+                            Item {
+                                anchors.fill: parent
+                                opacity: place.reveal
+                                transform: Translate { y: (1 - place.reveal) * 14 }
+                                Image {
+                                    x: 10; y: 16; width: 72; height: 72
+                                    source: "assets/locations/" + place.modelData.key + ".svg"
+                                    sourceSize.width: 144; sourceSize.height: 144
+                                    fillMode: Image.PreserveAspectFit
+                                }
+                                Image {
+                                    x: 98; y: 34; width: 36; height: 36
+                                    source: "assets/locations/chevron.svg"
+                                    sourceSize.width: 72; sourceSize.height: 72
+                                }
+                                Text {
+                                    id: placeName
+                                    x: 155; y: 14; width: parent.width - x - 10; height: 44
+                                    opacity: root.flyingLabel === placeName ? 0 : 1
+                                    text: place.modelData.title; color: "white"
+                                    font.family: Fonts.family; font.pixelSize: 36
+                                    elide: Text.ElideRight; verticalAlignment: Text.AlignVCenter
+                                }
+                                Text {
+                                    x: 155; y: 56; width: parent.width - x - 10; height: 34
+                                    text: place.modelData.path; color: "#e6eaeb"
+                                    font.family: Fonts.family; font.pixelSize: 27; font.weight: Font.Light
+                                    elide: Text.ElideMiddle
+                                }
                             }
-                            Image {
-                                x: 98; y: 34; width: 36; height: 36
-                                source: "assets/locations/chevron.svg"
-                                sourceSize.width: 72; sourceSize.height: 72
-                            }
-                            Text {
-                                id: placeName
-                                x: 155; y: 14; width: parent.width - x - 10; height: 44
-                                opacity: root.flyingLabel === placeName ? 0 : 1
-                                text: place.modelData.title; color: "white"
-                                font.family: Fonts.family; font.pixelSize: 36
-                                elide: Text.ElideRight; verticalAlignment: Text.AlignVCenter
-                            }
-                            Text {
-                                x: 155; y: 56; width: parent.width - x - 10; height: 34
-                                text: place.modelData.path; color: "#e6eaeb"
-                                font.family: Fonts.family; font.pixelSize: 27; font.weight: Font.Light
-                                elide: Text.ElideMiddle
-                            }
+                            TapHandler { id: placeTap; onTapped: root.openLocation(place.modelData) }
                         }
-                        TapHandler { id: placeTap; onTapped: root.openLocation(place.modelData) }
                     }
                 }
             }
@@ -1108,7 +1119,7 @@ WRApplicationWindow {
                 yScale: Math.max(0.02, sheet.reveal)
             }
             x: Math.round((screen.width - width) / 2)
-            y: Math.round(screen.height * (audio ? 397 : 458) / 1366)
+            y: Math.round(Math.max(0, Math.min(screen.height * (audio ? 397 : 458) / 1366, screen.height - height - 24)))
             width: audio ? 648 : 612
             height: audio ? 510 : sort ? 385 : 305 + handlerExtra
             radius: 34; color: "#e93c4950"; border.color: "#8acbd5d8"
