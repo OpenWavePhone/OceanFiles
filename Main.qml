@@ -145,7 +145,7 @@ WRApplicationWindow {
     property real selectionReveal: filesBackend && filesBackend.selectionMode ? 1 : 0
     Behavior on selectionReveal {
         enabled: !root.reduceMotion
-        NumberAnimation { duration: 220; easing.type: Easing.OutCubic }
+        WRMove {}
     }
 
     font.family: Fonts.family
@@ -250,12 +250,12 @@ WRApplicationWindow {
     }
     SequentialAnimation {
         id: folderChange
-        NumberAnimation { target: root; property: "leaveFade"; from: 1; to: 0; duration: 130; easing.type: Easing.InCubic }
+        WRMove { target: root; property: "leaveFade"; from: 1; to: 0; quick: true; leaving: true }
         ScriptAction { script: root.commitNavigation() }
         NumberAnimation { target: root; property: "arrivalClock"; from: 0; to: root.arrivalEnd; duration: root.arrivalEnd }
         onFinished: root.resetNavigation()
     }
-    NumberAnimation { id: travelAnimation; target: root; property: "travel"; from: 0; to: 1; duration: 320; easing.type: Easing.InOutCubic }
+    WRMove { id: travelAnimation; target: root; property: "travel"; from: 0; to: 1; slow: true }
     function resetNavigation() {
         folderChange.stop()
         travelAnimation.stop()
@@ -610,7 +610,7 @@ WRApplicationWindow {
         radius: 14
         color: "white"
         opacity: down ? strength : 0
-        Behavior on opacity { enabled: !root.reduceMotion; NumberAnimation { duration: 140 } }
+        Behavior on opacity { enabled: !root.reduceMotion; WRFade { quick: true } }
     }
 
     Item {
@@ -660,7 +660,7 @@ WRApplicationWindow {
                     anchors.centerIn: parent; width: 31; height: 20
                     source: "assets/chevron.svg"
                     rotation: root.menuOpen ? 180 : 0
-                    Behavior on rotation { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
+                    Behavior on rotation { WRMove {} }
                 }
                 TouchGlow { anchors.fill: parent; radius: height / 2; down: menuTap.pressed }
                 TapHandler { id: menuTap; onTapped: { root.menuOpen = !root.menuOpen; searchInput.focus = false } }
@@ -691,26 +691,26 @@ WRApplicationWindow {
                 boundsBehavior: Flickable.StopAtBounds
                 add: Transition {
                     enabled: !root.reduceMotion
-                    NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 240; easing.type: Easing.OutCubic }
-                    NumberAnimation { property: "scale"; from: 0.9; to: 1; duration: 240; easing.type: Easing.OutCubic }
+                    WRMove { property: "opacity"; from: 0; to: 1 }
+                    WRMove { property: "scale"; from: 0.9; to: 1 }
                 }
                 remove: Transition {
                     enabled: !root.reduceMotion
-                    NumberAnimation { property: "opacity"; to: 0; duration: 170 }
-                    NumberAnimation { property: "x"; to: 72; duration: 170; easing.type: Easing.InCubic }
+                    WRFade { property: "opacity"; to: 0; leaving: true }
+                    WRMove { property: "x"; to: 72; leaving: true }
                 }
                 removeDisplaced: Transition {
                     enabled: !root.reduceMotion
                     SequentialAnimation {
                         PauseAnimation { duration: 130 }
-                        NumberAnimation { property: "y"; duration: 240; easing.type: Easing.OutCubic }
+                        WRMove { property: "y" }
                     }
-                    NumberAnimation { properties: "opacity,scale"; to: 1; duration: 240 }
+                    WRMove { properties: "opacity,scale"; to: 1 }
                 }
                 displaced: Transition {
                     enabled: !root.reduceMotion
-                    NumberAnimation { property: "y"; duration: 240; easing.type: Easing.OutCubic }
-                    NumberAnimation { properties: "opacity,scale"; to: 1; duration: 240 }
+                    WRMove { property: "y" }
+                    WRMove { properties: "opacity,scale"; to: 1 }
                 }
                 delegate: Item {
                     id: row
@@ -914,7 +914,7 @@ WRApplicationWindow {
                 "create_folder", "create_file", "empty_trash", "cancel"].filter(action => root.operationAvailable(action))
             property var listed: []
             property real reveal: wanted.length ? 1 : 0
-            Behavior on reveal { enabled: !root.reduceMotion; NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
+            Behavior on reveal { enabled: !root.reduceMotion; WRMove {} }
             onWantedChanged: if (wanted.length) listed = wanted
             Component.onCompleted: listed = wanted
             visible: reveal > 0.001
@@ -946,7 +946,7 @@ WRApplicationWindow {
                             readonly property bool listed: operationsBar.listed.indexOf(modelData) >= 0
                             visible: listed
                             opacity: listed ? 1 : 0
-                            Behavior on opacity { enabled: !root.reduceMotion; NumberAnimation { duration: 180 } }
+                            Behavior on opacity { enabled: !root.reduceMotion; WRFade {} }
                             readonly property string label: {
                                 switch (modelData) {
                                 case "delete": return qsTr("Delete")
@@ -1010,7 +1010,7 @@ WRApplicationWindow {
             readonly property string hiddenFoldersAction: root.filesBackend && root.filesBackend.showHidden
                 ? qsTr("Hide hidden folders") : qsTr("Show hidden folders")
             property real reveal: root.menuOpen ? 1 : 0
-            Behavior on reveal { NumberAnimation { duration: 280; easing.type: Easing.OutCubic } }
+            Behavior on reveal { WRMove {} }
             visible: root.menuOpen || reveal > 0.001
             enabled: root.menuOpen && reveal > 0.95
             x: screen.width - 119 - width; y: 157
@@ -1109,7 +1109,7 @@ WRApplicationWindow {
             property real reveal: root.sheetVisible ? 1 : 0
             Behavior on reveal {
                 enabled: !root.reduceMotion
-                NumberAnimation { duration: root.sheetVisible ? 220 : 160; easing.type: Easing.OutCubic }
+                WRMove { leaving: !root.sheetVisible }
             }
             visible: reveal > 0.001
             enabled: root.sheetVisible
@@ -1262,7 +1262,7 @@ WRApplicationWindow {
                     : root.fileOpener ? root.fileOpener.message : "")
             property string message: ""
             property real reveal: wanted.length ? 1 : 0
-            Behavior on reveal { enabled: !root.reduceMotion; NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+            Behavior on reveal { enabled: !root.reduceMotion; WRMove {} }
             onWantedChanged: if (wanted.length) message = wanted
             visible: reveal > 0.001
             enabled: wanted.length > 0
