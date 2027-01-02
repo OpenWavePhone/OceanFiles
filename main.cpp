@@ -22,7 +22,7 @@ int main(int argc, char *argv[])
     QGuiApplication app(argc, argv);
     QCoreApplication::setApplicationName(QStringLiteral("Ocean Files"));
     QCoreApplication::setOrganizationName(QStringLiteral("OpenWave"));
-    QGuiApplication::setDesktopFileName(QStringLiteral("ocean-files"));
+    QGuiApplication::setDesktopFileName(QStringLiteral("com.openwave.files"));
     QGuiApplication::setWindowIcon(QIcon(QStringLiteral(":/qt/qml/OceanFiles/assets/icon.svg")));
 
     FilesBackend files;

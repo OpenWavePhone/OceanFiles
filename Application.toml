@@ -9,6 +9,8 @@ icon = "share/icons/icon.svg"
 single_instance = true
 accepts_paths = true
 draw_under_status_bar = true
+comment = "Browse your OpenWave files"
+categories = ["Utility", "FileManager"]
 
 [sandbox]
 profile = "standard"

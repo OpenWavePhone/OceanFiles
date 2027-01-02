@@ -62,8 +62,6 @@ target_compile_options(openwave-trash PRIVATE -Wall -Wextra -Werror)
 target_link_libraries(openwave-trash PRIVATE PkgConfig::TRASH_GLIB)
 install(TARGETS openwave-trash RUNTIME DESTINATION /System/Services)
 
-install(FILES ocean-files.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
-install(FILES assets/icon.svg DESTINATION ${CMAKE_INSTALL_DATADIR}/pixmaps RENAME ocean-files.svg)
 install(FILES ../../third_party/mpg123-1.33.7/COPYING
     DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/ocean-files/mpg123)
 
